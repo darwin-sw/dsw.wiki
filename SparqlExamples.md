@@ -1,0 +1,406 @@
+Note: the examples on this page involve fake data.  There are over a million triples in the wild that use DSW for linking properties.  For an example query on these real data click [here](http://uriburner.com/isparql/?query=PREFIX%20rdf%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F1999%2F02%2F22-rdf-syntax-ns%23%3E%0APREFIX%20rdfs%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E%0APREFIX%20dwc%3A%20%3Chttp%3A%2F%2Frs.tdwg.org%2Fdwc%2Fterms%2F%3E%0APREFIX%20dsw%3A%20%3Chttp%3A%2F%2Fpurl.org%2Fdsw%2F%3E%0APREFIX%20ac%3A%20%3Chttp%3A%2F%2Frs.tdwg.org%2Fac%2Fterms%2F%3E%0APREFIX%20Iptc4xmpExt%3A%20%3Chttp%3A%2F%2Fiptc.org%2Fstd%2FIptc4xmpExt%2F2008-02-29%2F%3E%0APREFIX%20foaf%3A%20%3Chttp%3A%2F%2Fxmlns.com%2Ffoaf%2F0.1%2F%3E%0APREFIX%20stdview%3A%20%3Chttp%3A%2F%2Fbioimages.vanderbilt.edu%2Frdf%2Fstdview%23%3E%0A%0ADESCRIBE%20%3FURI%20%20%0A%0AWHERE%20%7B%0A%20%3FID%20dwc%3Agenus%20%22Astragalus%22.%0A%20%3FOrganism%20dsw%3AhasIdentification%20%3FID.%0A%20%3FOrganism%20foaf%3Adepiction%20%3FImage.%0A%20%3FImage%20Iptc4xmpExt%3ACVterm%20%3FSpecificView.%0A%20%3FGeneralView%20rdfs%3Alabel%20%22fruit%22.%0A%20%3FSpecificView%20rdfs%3AsubClassOf%20%3FGeneralView.%0A%20%3FImage%20ac%3AhasServiceAccessPoint%20%3FSAP.%0A%20%3FSAP%20ac%3AvariantDescription%20%22Lower%20Quality%22.%0A%20%3FSAP%20ac%3AaccessURI%20%3FURI.%0A%20%7D%0ALIMIT%2010%0A&endpoint=/sparql&maxrows=50&timeout=&default-graph-uri=&view=1&raw_iris=true)
+
+**Contents**
+
+
+
+# Abstract #
+
+The examples on this page illustrate how some simple SPARQL queries can be used to infer triples entailed by the `owl:inverseOf` and `owl:TransitiveProperty` declarations in Darwin-SW.  They also show how the range and domain declarations can be used together with the disjoint class declarations to reason whether triples in a graph are consistent.  Finally, examples are given which show how Darwin-SW relationships can address several competency questions of the sort that are important to the biodiversity informatics community.
+
+# Rationale #
+It is not clear what advantage is gained if data in a single relational database are converted to RDF triples.  However, if data from multiple databases are combined into a single RDF triplestore, then the potential exists to discover information that would not be obvious from examining any single data source.
+
+The ability to make such discoveries depends on having a common vocabulary which can be used to express the properties of resources described in the database.  In these examples, terms from the TDWG Darwin and Audubon Core vocabularies are used to express these properties.  Object properties from the Darwin-SW ontology are used to express the relationships among resources of different classes.
+
+The ability to make queries that can consistently find the desired information depends on consistent use of these vocabularies.  The Darwin Core RDF Guide describes practices that contribute to the consistent use of Darwin Core properties.  The Darwin-SW documentation specifies how its object properties should be used in a consistent way to link instances of different classes. Because of the Open World assumption, it is difficult to enforce consistent use of RDF vocabularies and to some extent achieving consistency is a social problem, not a technical one.  Nevertheless, the use of domain and range declarations in Darwin-SW, combined with disjoint class declarations makes it possible to detect some inconsistent uses of the Darwin-SW-defined properties as will be illustrated below.
+
+## Processing protocol ##
+The queries described below form part of a processing protocol that could be used to enhance the data contributed to a community triplestore.  The steps of that protocol are:
+  1. Infer any triples that are entailed by use of the inverse Darwin-SW terms.  This allows queries to be formed using predicates that link the core classes in either direction.  This processing step need only be applied once to any graph that is added to the community triplestore.
+  1. Infer triples based on transitive dsw:derivedFrom and dsw:hasDerivative triples.
+  1. Infer rdf:type relationships of resources based on domain and range declarations of object properties.
+  1. Check for consistency of newly added triples by searching for resources having rdf:type of two disjoint classes.
+
+# Preliminaries #
+
+## SPARQL endpoint ##
+
+The examples shown here are currently (2013-10-25) loaded in the TDWG RDF Task Group triplestore/SPARQL endpoint sandbox at http://tdwg-rdf.net/store2/ .
+
+## Inverse property assertions ##
+The file http://darwin-sw.googlecode.com/svn/trunk/examples/inverse-assertions.rdf contains the following triples as RDF/XML (shown here as RDF/Turtle):
+```
+@prefix dcterms: <http://purl.org/dc/terms/>.
+@prefix foaf: <http://xmlns.com/foaf/0.1/>.
+@prefix owl: <http://www.w3.org/2002/07/owl#>.
+
+dcterms:references owl:inverseOf dcterms:isReferencedBy.
+dcterms:hasPart owl:inverseOf dcterms:isPartOf.
+foaf:depiction owl:inverseOf foaf:depicts.
+```
+
+Of these three inverse property declarations, only the `foaf:` properties are actually asserted to be inverse in their defining RDF.  Although the `dcterms:` terms are not declared to be inverse properties by DCMI, it is reasonable to consider them to be inverse properties so we assert that here for convenience.
+
+## Darwin-SW ontology document ##
+
+The file http://darwin-sw.googlecode.com/svn/trunk/dsw.owl is also loaded in the triplestore.  It (currently) contains the draft Darwin-SW version 0.3 which is under development pending acceptance of the proposed [Darwin Core RDF Guide](http://code.google.com/p/tdwg-rdf/wiki/DwcRdf) by TDWG.  This is not the version that is served from purl.org when the terms are dereferenced.
+
+# Namespace abbreviations #
+The following namespaces are used in the examples.  The SPARQL examples omit them for brevity but they (or the necessary subset of them) must be included when actually running the queries on the endpoint.
+
+```
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX dcmitype: <http://purl.org/dc/dcmitype/>
+PREFIX dwc: <http://rs.tdwg.org/dwc/terms/>
+PREFIX dwctype: <http://rs.tdwg.org/dwc/dwctype/>
+PREFIX dwcuri: <http://rs.tdwg.org/dwc/uri/>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX dsw: <http://purl.org/dsw/>
+PREFIX ac: <http://rs.tdwg.org/ac/terms/>
+PREFIX xmp: <http://ns.adobe.com/xap/1.0/>
+PREFIX xmpRights: <http://ns.adobe.com/xap/1.0/rights/>
+PREFIX Iptc4xmpExt: <http://iptc.org/std/Iptc4xmpExt/2008-02-29/>
+PREFIX photoshop: <http://ns.adobe.com/photoshop/1.0/>
+PREFIX cc: <http://creativecommons.org/ns#>
+PREFIX xhv: <http://www.w3.org/1999/xhtml/vocab#>
+PREFIX mbank: <http://www.morphbank.net/schema/morphbank#>
+PREFIX exif: <http://ns.adobe.com/exif/1.0/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX geo: <http://www.w3.org/2003/01/geo/wgs84_pos#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX local: <http://bioimages.vanderbilt.edu/rdf/local#>
+PREFIX tc: <http://rs.tdwg.org/ontology/voc/TaxonConcept#>
+PREFIX txn:  <http://lod.taxonconcept.org/ontology/txn.owl#>
+PREFIX stdview: <http://bioimages.vanderbilt.edu/rdf/stdview#>
+```
+
+# Example scenario #
+The following diagrams illustrate graphically some of the triples representing relationships between resources that are included in the graphs which are queried in the SPARQL examples.  They represent a scenario in which specimens were collected during a bioblitz with subsequent identifications and creation of other resources derived from the original specimens.
+
+Order of events:
+  1. In March of 2013, a starfish, shell, and bird were collected and identified.
+  1. The vertebrates went to the Berkeley Museum of Vertebrate Zoology.  The shell and starfish went to Alaska.
+  1. In June 2013, the curators separated the bird into skin, skeleton, and stomach preps.
+  1. In Feb 2017, a sample was taken from the starfish and was put in the Smithsonian.
+  1. In April 2017, a DNA sequences was created from the starfish sample and was put in GenBank.
+  1. In October 2017, CalPhotos decided to image all of the bird skins in MVZ.
+  1. In 2018, a new identification of the bird was made.
+  1. In 2025, somebody from Woods Hole was doing a study of what crows eat in the intertidal and took a sample from the stomach prep of the crow.
+
+![http://darwin-sw.googlecode.com/svn/trunk/examples/bird-bioblitz.png](http://darwin-sw.googlecode.com/svn/trunk/examples/bird-bioblitz.png)
+
+![http://darwin-sw.googlecode.com/svn/trunk/examples/shell-bioblitz.png](http://darwin-sw.googlecode.com/svn/trunk/examples/shell-bioblitz.png)
+
+![http://darwin-sw.googlecode.com/svn/trunk/examples/starfish-bioblitz.png](http://darwin-sw.googlecode.com/svn/trunk/examples/starfish-bioblitz.png)
+
+# Inverse relationships #
+
+## Why have inverse relationships? ##
+
+Each object property defined by Darwin-SW has a corresponding inverse property.  This allows any resource to be the subject a property that links it to an instance of another class that is adjacent in the Darwin-SW model.  Although it would be possible to have properties that only link in one direction, it would require more awkward structuring of the RDF if the focal resource were required to be the object of a triple rather than the subject.  By having an inverse of each object property, Darwin-SW supports the philosophy that resources are a connected network in which each component is important.  Any resource type of can be the "center of the universe" in Darwin-SW.
+
+## Query to infer inverse relationships ##
+
+This query follows the rational explained at http://code.google.com/p/tdwg-rdf/wiki/SparqlReasoning .  If you are unfamiliar with SPARQL, you may want to review this example before proceeding.
+
+This query only finds missing inverse triples for properties that are directly asserted to have an _owl:inverseOf_ property:
+
+```
+[prefix list goes here]
+
+CONSTRUCT {?R1 ?Property2 ?R2}
+FROM <http://darwin-sw.googlecode.com/svn/trunk/dsw.owl>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/inverse-assertions.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2013-03.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2013-06.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2018.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-02.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-04.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2025.rdf>
+WHERE 
+ {
+ ?Property1 owl:inverseOf ?Property2.
+ ?R2 ?Property1 ?R1.
+ OPTIONAL 
+      {
+      ?R3 ?Property2 ?R2.
+      FILTER(?R3 = ?R1).
+      }
+ FILTER(!BOUND(?R3))
+ }
+Limit 100
+```
+This query finds approximately 38 triples from the example whose inverse relationship is not explicitly stated.
+
+There is another set of missing inverse triples for properties **whose inverse property** is declared to have an _owl:inverseOf_ property:
+
+```
+[prefix list goes here]
+
+CONSTRUCT {?R1 ?Property1 ?R2}
+
+FROM <http://darwin-sw.googlecode.com/svn/trunk/dsw.owl>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/inverse-assertions.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2013-03.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2013-06.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2018.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-02.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-04.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2025.rdf>
+WHERE 
+ {
+ ?Property1 owl:inverseOf ?Property2.
+ ?R2 ?Property2 ?R1.
+ OPTIONAL 
+   {
+   ?R3 ?Property1 ?R2.
+   FILTER(?R3 = ?R1).
+   }
+ FILTER(!BOUND(?R3))
+ }
+Limit 100
+```
+This query finds the other approximately 15 missing inverse triples.
+
+Note that one could avoid having to run these two queries if the Darwin-SW ontology file were changed to assert the _owl:inverseOf_ relationships both ways.  That has not been done because it isn't normal practice for OWL ontologies.  But for the sake of reducing the number of processing steps it could be done for the version of Darwin-SW loaded in the triple store.
+
+The resulting triples have been included in the file http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-inverse.rdf .  This file will be included in subsequent examples so that the queries can be run using any of the paired inverse object properties.
+
+# The transitive properties dsw:derivedFrom and dsw:hasDerivative #
+
+Two properties in Darwin-SW are declared to be of type `owl:TransitiveProperty`.  In Darwin-SW, resources can be related to a parent resource from which they are derived by the transitive property `dsw:derivedFrom`.  For example, in the first diagram, the bird specimen is `dsw:derived` from the parent bird organism.  The inverse relationship, `dsw:hasDerivative` relates a parent resource to a child recource that is derived from it.  A given resource can have any number of child derived resources.  For example, the bird specimen `dsw:hasDerivative` three bird part specimens.
+
+Any particular derived resource has a chain of resources which links it upward to an ultimate `dsw:IndividualOrganism` class instance.  Any resource having derivatives can form a tree of child resources linked downward indefinitely.
+
+Because `dsw:derivedFrom` and `dsw:hasDerivative` are transitive, their use can imply additional triples that are not explicitly expressed.  An application can reason inferred triples which are entailed by a chain of one-step transitive properties.  After these inferred triples are added to the graph, there will exist triples that relate a parent organism to all of its derivatives through a single triple with a `dsw:hasDerivative` predicate.  There will also exist triples that relate every derived resource to its ultimate organism ancestor through a single triple with a `dsw:derivedFrom` predicate.  Since the parent organism serves as a node which connects the organism with all of its occurrences and all of its identifications (i.e. determinations), each derived resource is only a single step from those other connections (occurrences and identifications).  This greatly simplifies the query process.  It also makes it unnecessary to assert numerous triples that connect each derived resource to relevant determinations.
+
+## SPARQL query to infer implied dsw:derivedFrom triples ##
+The following query finds resources that are linked by two consecutive asserted `dsw:derivedFrom` triples and constructs a single inferred `dsw:derivedFrom` triple that relates the two resources that are two asserted steps apart.
+```
+[prefix list goes here]
+CONSTRUCT {?R1 dsw:derivedFrom ?R3}
+FROM <http://darwin-sw.googlecode.com/svn/trunk/dsw.owl>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/inverse-assertions.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2013-03.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2013-06.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2018.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-02.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-04.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2025.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-inverse.rdf>
+WHERE 
+ {
+ ?R1 dsw:derivedFrom ?R2.
+ ?R2 dsw:derivedFrom ?R3.
+ OPTIONAL
+        {
+        ?trash dsw:derivedFrom ?R3.
+        FILTER(?trash = ?R1)
+        }
+ FILTER(!bound(?trash))
+ }
+Limit 100
+```
+Note that again a filter has been applied which prevents the query from generating triples that already exist in the graph.
+
+A similar query could be constructed to infer triples that are entailed by consecutive asserted `dsw:hasDerivative` triples.  The graph which results from this query has been saved in an RDF/XML file having the URI http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-transitive1.rdf .
+
+In order to reason all the triples that are entailed by `dsw:derivedFrom` triples, the resulting graph must be merged with the existing graph and the query repeated.  This time, the inferred triples will be resources that were three asserted steps apart in the original graph.  The process of querying and merging must be repeated until no new triples result from the query.  Because real derived resources are rarely more than four or five steps away from the parent organism, the number of iterations required is limited.  In this case, a second iteration (whose results are in the file having URI http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-transitive2.rdf ) produces only 5 new triples.  Since the diagrams show that no derived resources are more than three asserted steps apart, there should be no additional inferred triples and a third iteration produces none.
+
+## Use of the query in processing contributions to a community triplestore ##
+
+Because it is possible that triples in new graphs added to a community triplestore may assert `dsw:derivedFrom` relationships with other resources that already are present in the existing graph, the query must be done on the entire triplestore each time a new graph is added.  Thus it is likely to be more time-consuming than the inverse relationship query above (which only needs to be applied to the new graph being added).  However, this processing step is scalable as we attempt to show with the following rationale based on a worst-case scenario:
+
+Assume N triples.  If every triple were a `<R1> dsw:hasDerivative <R2>` relationship with no `dsw:hasDerivative` relationships asserted further than to a single parent resource, and if the chains were x resources long with no forks below the IndividualOrganism, there would be N/x chains each with x-1 steps in each chain.  In the first round of processing, there would be x-2 triples inferred for each chain, so the number of inferred triples would be [(x-2)/x]N.  In the next round, the triples inferred would be those that are three steps apart and the number would be [(x-3)/x]N.  The rounds would continue until with [(x-i)/x]N inferred triples until x=i and the process is complete.  So the worst number of triples would be
+
+(sum for i=2 to x) [(x-i)/x]N
+
+N can come out in front of the summation, producing
+
+N (sum for i=2 to x) (x-i)/x
+
+For any x, the sum has a constant value (call it k), so we can say that the number of inferred triples will be kN, i.e. linearly related to the size of N.  As was said earlier, as a practical matter, N is probably realistically 5 or less.
+
+The situation will also much be better than the worst case scenario, because a lot of the triples won’t contain one of the transitive predicates.  There will also be forks below the IndividualOrganism, which will reduce the number of inferences required up towards the IndividualOrganism.
+
+# Reasoning rdf:type from ranges and domains of Darwin-SW object properties #
+
+Many Darwin-SW defined object properties have range or domain declarations.  A reasoner can infer rdf:type triples that are entailed by these declarations.  Such reasoning can be done with simple SPARQL queries.
+
+Recall that the Open World assumption does not restrict what triples can be asserted.  If a provider asserts links between types of resources that are inconsistent with the model of relationships among classes that Darwin-SW follows, the range and domain declarations will entail rdf:type triples that do not make sense according to the way the classes are described.  The file having the URI http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-bad-object-properties.rdf contains two triples that assert relationships that are not in accordance with the Darwin-SW model.  A `dwctype:Occurrence` instance has a `dsw:hasIdentification` property (this should be a property of `dsw:IndividualOrganism` instances).  An `IndividualOrganism` instance serves as the object of a `dsw:locates` property (the object should be a `dwctype:Occurrence` instance).  This graph is included with the graphs used in the earlier examples to show what is entailed when Darwin-SW object properties are used inconsistently.
+
+## Query to reason rdf:type from range declarations ##
+```
+[prefix list goes here]
+
+CONSTRUCT {?resource a ?class}
+FROM <http://darwin-sw.googlecode.com/svn/trunk/dsw.owl>
+[put FROM statements for graphs to be tested here]
+
+WHERE
+ {
+ ?property rdfs:range ?class.
+ ?subject ?property ?resource.
+ OPTIONAL
+    	{
+    	?trash  ?a ?class.
+    	FILTER(?trash = ?resource)
+    	}
+ FILTER(!bound(?trash))
+ }
+Limit 20
+```
+This query has been run on all the complete set of asserted and inferred triples in the following graphs:
+```
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/inverse-assertions.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2013-03.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2013-06.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2018.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-02.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-04.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2025.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-inverse.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-transitive1.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-transitive2.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-bad-object-properties.rdf>
+```
+The resulting graph (in RDF/XML) is in the file http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-range-inference.rdf .  Note that this graph includes a triple that states that the bird is a dcmitype:Event (the result of the inconsistent use of the `dsw:locatedAt` property).
+
+## Query to reason rdf:type from domain declarations ##
+```
+[prefix list goes here]
+CONSTRUCT {?resource a ?class}
+FROM <http://darwin-sw.googlecode.com/svn/trunk/dsw.owl>
+[put FROM statements for graphs to be tested here]
+
+WHERE
+ {
+ ?property rdfs:domain ?class.
+ ?resource ?property ?object.
+ OPTIONAL
+    	{
+    	?trash  ?a ?class.
+    	FILTER(?trash = ?resource)
+    	}
+ FILTER(!bound(?trash))
+ }
+Limit 20
+```
+The inferred triples were saved in the file having the URI http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-domain-inference.rdf .  Note that this graph includes a triple that states that the occurrence http://museum.org/occ/12345 is an organism.  This is a consequence of the inconsistent use of the `dsw:locates` property.
+
+# Consistency checking using owl:disjointWith declarations #
+
+Darwin-SW declares some (but not all) of its core classes to be disjoint.  If a particular instance has two rdf:type declarations whose objects are disjoint classes, no world exists that is consistent with that graph.  The graph is considered to be inconsistent.  Some OWL reasoners can perform reasoning to check for overall consistency of graphs.  Here we show how a SPARQL query can be used to test for the particular case of inconsistencies caused by resources that are instances of two disjoint classes.
+
+## Query to detect disjoint class inconsistencies ##
+```
+SELECT DISTINCT ?resource ?class1 ?class2
+FROM <http://darwin-sw.googlecode.com/svn/trunk/dsw.owl>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/inverse-assertions.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2013-03.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2013-06.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2018.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-02.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-04.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-10.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2025.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-inverse.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-transitive1.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-transitive2.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-bad-object-properties.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-range-inference.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-domain-inference.rdf>
+WHERE
+ {
+ ?resource a ?class1.
+ ?resource a ?class2.
+ ?class1 owl:disjointWith ?class2.
+ }
+Limit 100
+```
+
+The output of this query lists the URI of the resource which is an instance of two disjoint classes and also lists the URIs of those two classes.  When run on the graphs listed above, it finds the two inconsistent resources (bird declared both an organism and an event, and the occurrence <http://museum.org/occ/12345> declared both an occurrence and an organism).
+
+If the range and domain queries were run each time a new graph were added to a community triplestore, the query to detect inconsistencies based on disjoint class declarations would detect that the new graph contains uses of properties that were not consistent with the model used by Darwin-SW.  This query would not detect every kind of inappropriate use of Darwin-SW property terms, but the discovery of any inconsistencies would alert the managers of the triplestore that the provider may not be following the model.
+
+# Queries that address important competency questions #
+The following queries search the simulated community triplestore for several kinds of new resources which have been added to the database.  They illustrate the power of RDF and SPARQL to allow an institution to discover newly-created resources whose metadata may have been added to the database without the knowledge of the institution.
+
+The generic "dsw-0-3-use-case-XXXX-XX" files contain graphs which include triples that would be added to the database sequentially over time, with XXXX-XX indicating the date on which the new triples were generated.  This premits playing with the dataset to see how new resources might be discovered over time.  To be completely accurate, the transitive queries should be run after each addition of a new graph to the database with the inferred transitive relationships added to the database as well.  However, since you may not have upload privileges for the sandbox, you can just include the inferred transitive files for all of the dated graphs.  The queries will still generally fail to detect or detect the new resources based on which of the generic files you include.
+
+## Discovering new derived resources ##
+Competency question: Find all resources (derived from a particular IndividualOrganism) which have metadata dates after the last time the database was checked.
+
+```
+SELECT DISTINCT ?resource ?type ?date
+
+FROM <http://darwin-sw.googlecode.com/svn/trunk/dsw.owl>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/inverse-assertions.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2013-03.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2013-06.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2018.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-02.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-04.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-10.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-inverse.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-transitive1.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-transitive2.rdf>
+
+WHERE
+ {
+ ?resource dsw:derivedFrom <http://arctos.database.museum/guid/MVZ:Bird:21465#ind>.
+ ?record dcterms:references ?resource.
+ ?resource a ?type.
+ ?record dcterms:modified ?date.
+ FILTER( ?date >= xsd:dateTime("2015-01-01T00:00:00"))
+ }
+Limit 20
+```
+
+If the query is run on the files listed above, it will detect nothing.  However, if the graph
+```
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2025.rdf>
+```
+is added, the `dwctype:MaterialSample` instance will be detected.  Note that the filter requires that names bound to the ?date variable must be well-formed according to the `xsd:dateTime` datatype.
+
+## Discovering new identifications ##
+Competency question: A certain institution wants to know if any new identifications (since the last time they checked) have been applied to the source IndividualOrganism from which one of their collection items was derived.  Provide the URI of the item, its type, the person who made the determination and the scientific name of the new determination.
+
+```
+SELECT DISTINCT ?resource ?determiner ?sciName
+
+FROM <http://darwin-sw.googlecode.com/svn/trunk/dsw.owl>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/inverse-assertions.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2013-03.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2013-06.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-inverse.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-transitive1.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-inferred-transitive2.rdf>
+
+WHERE
+ {
+ ?resource dwcuri:inCollection <http://calphotos.berkeley.edu/void>.
+ ?resource dsw:derivedFrom ?individual.
+ ?individual dsw:hasIdentification ?id.
+ ?id dwc:scientificName ?sciName.
+ ?id dwc:identifiedBy ?determiner.
+ ?id dwc:dateIdentified ?date.
+ FILTER( ?date >= "2014-01-01")
+ }
+Limit 20
+```
+If ran as listed above, the query produces no results.  However, if the graphs in the following list are added to the list one at a time in order of date:
+```
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-02.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-04.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2017-10.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2018.rdf>
+FROM <http://darwin-sw.googlecode.com/svn/trunk/examples/dsw-0-3-use-case-2025.rdf>
+```
+a result will occur after the addition of the dsw-0-3-use-case-2018.rdf file which contains a new determination.
+
+This query is more powerful than the previous one.  The previous query simply tested for new derivatives from a particular organism instance, whereas this query will locate new determinations related to ANY resources at CalPhotos.

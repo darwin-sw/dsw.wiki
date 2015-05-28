@@ -1,0 +1,393 @@
+# An individual tree #
+## URI: http://bioimages.vanderbilt.edu/vanderbilt/12-126 ##
+
+(also available [here](http://phylodiversity.net/dsw/examples/dsw-example2.rdf))
+
+Note in this example:
+  * the rdf:type is explicitly declared as a property.
+  * the tree is both type LivingSpecimen (in an arboretum) and an IndividualOrganism.
+  * because it's also a LivingSpecimen, it has properties (such as catalog number) that a wild IndividualOrganism would not.
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+		 xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+		 xmlns:dcterms="http://purl.org/dc/terms/"
+		 xmlns:dwc="http://rs.tdwg.org/dwc/terms/"
+		 xmlns:dsw="http://purl.org/dsw/"
+		 xmlns:mrtg="http://rs.tdwg.org/mrtg/trunk/RDF/mrtg.n3#"
+		 xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+		 xmlns:foaf="http://xmlns.com/foaf/0.1/"
+		 >
+
+  <rdf:Description rdf:about="http://bioimages.vanderbilt.edu/vanderbilt/12-126">
+	<rdf:type rdf:resource="http://purl.org/dsw/IndividualOrganism" />
+	<rdf:type rdf:resource="http://purl.org/dsw/LivingSpecimen" />
+	<mrtg:metadataLanguage>en</mrtg:metadataLanguage>
+	
+	<!--Basic information about the individual organism-->
+	<dcterms:identifier>http://bioimages.vanderbilt.edu/vanderbilt/12-126</dcterms:identifier>
+	<dcterms:description>Field individual of Ginkgo biloba L. with GUID: http://bioimages.vanderbilt.edu/vanderbilt/12-126</dcterms:description>
+	<dsw:individualOrganismRemarks>This tree was miraculously spared from destruction in the building of the 21st Ave. crosswalk.</dsw:individualOrganismRemarks>
+	
+	<!-- Properties that the tree has by virtue of its LivingSpecimen type -->
+	<dwc:collectionID rdf:resource="http://biocol.org/urn:lsid:biocol.org:col:35259" />
+	<dwc:collectionCode>vanderbilt</dwc:collectionCode>
+	<dwc:catalogNumber>12-126</dwc:catalogNumber>
+	
+	<!-- Relationships of the individual to other resources.  -->
+	<foaf:isPrimaryTopicOf rdf:resource="http://bioimages.vanderbilt.edu/vanderbilt/12-126.rdf" />
+	<foaf:isPrimaryTopicOf rdf:resource="http://bioimages.vanderbilt.edu/vanderbilt/12-126.htm" />
+
+	
+	<!-- Images that are derived from the individual -->
+	<foaf:depiction rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10502"/>
+	<foaf:depiction rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10557"/>
+	<foaf:depiction rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10556"/>
+	<foaf:depiction rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10554"/>
+	
+	<!-- Documented occurrences of the individual -->
+	<dsw:hasOccurrence rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10502#occ" />
+	<dsw:hasOccurrence rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10557#occ" />
+	<dsw:hasOccurrence rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10556#occ" />
+	<dsw:hasOccurrence rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10554#occ" />
+	
+	<!-- Identifications applied to the individual-->
+	<dsw:hasIdentification>
+	  <rdf:Description rdf:about="http://bioimages.vanderbilt.edu/vanderbilt/12-126#2002-04-10baskauf">
+		<dcterms:description>Determination of Ginkgo biloba L. sensu Flora of North America (1993) for the individual http://bioimages.vanderbilt.edu/vanderbilt/12-126</dcterms:description>
+		<rdf:type rdf:resource="http://rs.tdwg.org/dwc/terms/Identification" />
+		
+		<!-- In lieu of stable external identifiers for taxon concepts, I'm defining some onsite -->
+		<dsw:toTaxon rdf:resource="http://bioimages.vanderbilt.edu/taxonConcepts#183269-fna1993" />
+		
+		<dwc:identifiedBy>Steven J. Baskauf</dwc:identifiedBy>
+		<dsw:idBy rdf:resource="http://bioimages.vanderbilt.edu/contact/baskauf" />
+		<dwc:dateIdentified>2002-04-10</dwc:dateIdentified>
+		
+		<!-- Relationship of the identification to other resources -->
+		<dsw:idBasedOn rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10554"/>
+	  </rdf:Description>
+	</dsw:hasIdentification>
+  </rdf:Description>
+
+  <!--
+	  Information about the metadata document itself
+  -->
+  <rdf:Description rdf:about="http://bioimages.vanderbilt.edu/vanderbilt/12-126.rdf">
+	<dcterms:type rdf:resource ="http://xmlns.com/foaf/0.1/Document" />
+	<dcterms:identifier>http://bioimages.vanderbilt.edu/vanderbilt/12-126.rdf</dcterms:identifier>
+	<dcterms:description>RDF formatted description of the living organism http://bioimages.vanderbilt.edu/vanderbilt/12-126</dcterms:description>
+	<dcterms:creator>Bioimages http://bioimages.vanderbilt.edu/</dcterms:creator>
+	<foaf:maker rdf:resource="http://biocol.org/urn:lsid:biocol.org:col:35115" />
+	<dcterms:language>en</dcterms:language>
+	<dcterms:modified>2010-11-08T11:13:49</dcterms:modified>
+	<xmp:MetadataDate>2010-11-08T11:13:49</xmp:MetadataDate>
+	<dcterms:references rdf:resource="http://bioimages.vanderbilt.edu/vanderbilt/12-126"/>
+	<foaf:primaryTopic rdf:resource="http://bioimages.vanderbilt.edu/vanderbilt/12-126"/>
+  </rdf:Description>
+
+</rdf:RDF>
+```
+
+# Taxon concept (used in identification of tree) #
+
+(also available [here](http://phylodiversity.net/dsw/examples/dsw-example3.rdf))
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+        xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+        xmlns:dcterms="http://purl.org/dc/terms/"
+        xmlns:dwc="http://rs.tdwg.org/dwc/terms/"
+        xmlns:mrtg="http://rs.tdwg.org/mrtg/trunk/RDF/mrtg.n3#"
+        xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+        xmlns:tc="http://rs.tdwg.org/ontology/voc/TaxonConcept#"
+	xmlns:foaf="http://xmlns.com/foaf/0.1/"
+>
+
+<rdf:Description rdf:about="http://bioimages.vanderbilt.edu/taxonConcepts#183269-fna1993">
+        <mrtg:metadataLanguage>en</mrtg:metadataLanguage>
+        <rdf:type rdf:resource="http://rs.tdwg.org/ontology/voc/TaxonConcept#TaxonConcept" />
+        <rdfs:label>Ginkgo biloba L. sensu Flora of North America</rdfs:label>
+        <dcterms:description>Taxon concept of Ginkgo biloba L. sensu Flora of North America</dcterms:description>
+        
+        <tc:nameString>Ginkgo biloba L.</tc:nameString>
+        <tc:hasName rdf:resource="http://www.ubio.org/authority/metadata.php?lsid=urn:lsid:ubio.org:namebank:468858" />
+        <tc:accordingToString>Flora of North America; http://www.efloras.org/florataxon.aspx?flora_id=1&amp;taxon_id=200005235</tc:accordingToString>
+        <!-- Note: URIs for accordingTo are not well developed.  At some point in the future, one would hope for an ISBN or doi link that 
+        returns RDF
+        <tc:accordingTo rdf:resource="http://someplace.org/reference/12345" />
+        -->
+        
+        <!-- Note: the following properties are based on terms listed within the Taxon class of 
+        the DwC standard.  Whether they are appropriately applied as properties of instances of the 
+        Taxon class of DSW (vs. the tn:TaxonName class) remains to be see.  They are used as properties
+        here because they are a convenient way to provide "atomized" parts of the name without requiring 
+        the resolution of an external URI
+        -->     
+        <dwc:class>Ginkgoopsida</dwc:class>
+        <dwc:order>Ginkgoales</dwc:order>
+        <dwc:family>Ginkgoaceae</dwc:family>
+        <dwc:genus>Ginkgo</dwc:genus>
+        <dwc:specificEpithet>biloba</dwc:specificEpithet>
+        <dwc:taxonRank>species</dwc:taxonRank>
+        <dwc:vernacularName>maidenhair tree</dwc:vernacularName>
+        <dwc:scientificNameAuthorship>L.</dwc:scientificNameAuthorship>
+</rdf:Description>
+
+<!--
+Information about the metadata document itself
+-->
+<rdf:Description rdf:about="http://bioimages.vanderbilt.edu/vanderbilt/taxonConcepts.rdf">
+        <dcterms:identifier>http://bioimages.vanderbilt.edu/vanderbilt/taxonConcepts.rdf</dcterms:identifier>
+        <dcterms:description>RDF formatted description of taxon concepts used in the Bioimages website</dcterms:description>
+        <dcterms:creator>Bioimages http://bioimages.vanderbilt.edu/</dcterms:creator>
+        <foaf:maker rdf:resource="http://biocol.org/urn:lsid:biocol.org:col:35115" />
+        <dcterms:language>en</dcterms:language>
+        <dcterms:modified>2011-02-03</dcterms:modified>
+        <xmp:MetadataDate>2011-02-03</xmp:MetadataDate>
+</rdf:Description>
+</rdf:RDF>
+```
+
+# An image of part of the tree #
+## URI: http://bioimages.vanderbilt.edu/baskauf/10554 ##
+Note: the image is typed as a mrtg:MultiMediaObject.  It's properties are primarily described using terms from the MRTG (Audubon Core) vocabulary.  The Occurrence which is documented by the image is considered a separate resource.  It's properties are described by terms in the DwC class Occurrence.  The image and the Occurrence resource are related by the dsw:evidenceFor property of the image.  The dsw:hasEvidence property is not stated explicitly for the Occurrence but could be inferred by the inverse property relationship between evidenceFor and hasEvidence defined in dsw.  Note: because this image is a foaf:depiction of the tree, the range of foaf:depiction, which is foaf:Image asserts that the image is also rdf:type foaf:Image even though that is not explicitly stated in the RDF description of the image itself.
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+xmlns:dcterms="http://purl.org/dc/terms/"
+xmlns:dwc="http://rs.tdwg.org/dwc/terms/"
+xmlns:owl="http://www.w3.org/2002/07/owl#"
+xmlns:dsw="http://purl.org/dsw/"
+xmlns:mrtg="http://xxx.org/XXX/"
+xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/"
+xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/"
+xmlns:mbank="http://www.morphbank.net/schema/morphbank#"
+xmlns:mix="http://www.loc.gov/mix/v20"
+xmlns:foaf="http://xmlns.com/foaf/0.1/"
+xmlns:geo="http://www.w3.org/2003/01/geo/wgs84_pos#"
+>
+
+<rdf:Description rdf:about="http://bioimages.vanderbilt.edu/baskauf/10554">
+
+	<mrtg:metadataLanguage>en</mrtg:metadataLanguage>
+	<!--Basic information about the image-->
+	<rdf:type rdf:resource="http://xxx.org/XXX/MultiMediaObject" />
+	<dcterms:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+	<dcterms:identifier>http://bioimages.vanderbilt.edu/baskauf/10554</dcterms:identifier>
+	<dcterms:creator>Steven J. Baskauf</dcterms:creator>
+	<foaf:maker rdf:resource="http://bioimages.vanderbilt.edu/contact/baskauf" />
+	<dcterms:created>2002-04-15T08:54:22</dcterms:created>
+	<dwc:collectionID rdf:resource="http://biocol.org/urn:lsid:biocol.org:col:35115" />
+	<dwc:institutionCode>bioimages</dwc:institutionCode>
+	<dwc:collectionCode>baskauf</dwc:collectionCode>
+	<dwc:catalogNumber>10554</dwc:catalogNumber>
+	<!--Other properties of the image related to intellectual property rights, use and attribution guidelines, etc. -->
+	<dcterms:rights>(c) 2002 Steven J. Baskauf</dcterms:rights>
+	<xmpRights:owner rdf:resource="http://bioimages.vanderbilt.edu/contact/baskauf" />
+	<Iptc4xmpExt:creditLine>Steven J. Baskauf http://bioimages.vanderbilt.edu/</Iptc4xmpExt:creditLine>
+	<mbank:view>463939</mbank:view>
+	<Iptc4xmpExt:CVterm rdf:resource="http://bioimages.vanderbilt.edu/rdf/stdview#030501" />
+	<dcterms:title>Ginkgo biloba (Ginkgoaceae) - cone - male</dcterms:title>
+	<xmpRights:UsageTerms>Available under Creative Commons Attribution-Noncommercial-Share Alike 3.0 license</xmpRights:UsageTerms>
+	<xmpRights:WebStatement>http://creativecommons.org/licenses/by-nc-sa/3.0/us/</xmpRights:WebStatement>
+	<dcterms:description>Image of Ginkgo biloba (Ginkgoaceae) - cone - male</dcterms:description>
+	<mrtg:attributionLinkURL>http://bioimages.vanderbilt.edu/contact/baskauf.htm</mrtg:attributionLinkURL>
+	<mrtg:attributionLogoURL>http://bioimages.vanderbilt.edu/contact/baskauf-logo</mrtg:attributionLogoURL>
+	<xmp:rating>5</xmp:rating>
+	
+	<!-- Relationships of the image to other resources.  -->
+	<foaf:isPrimaryTopicOf rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10554.htm" />
+	<foaf:isPrimaryTopicOf rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10554.rdf" />
+	<!-- <dcterms:isPartOf rdf:resource="http://bioimages.vanderbilt.edu" /> -->
+	<dsw:derivedFrom rdf:resource="http://bioimages.vanderbilt.edu/vanderbilt/12-126" />
+	<foaf:depicts rdf:resource="http://bioimages.vanderbilt.edu/vanderbilt/12-126" />
+	<dsw:evidenceFor rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10554#occ" />
+	
+	<!--
+	Links to ServiceAccessPoints
+	-->
+	<mrtg:hasServiceAccessPoint rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10554#bq" />
+	<mrtg:hasServiceAccessPoint rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10554#tn" />
+	<mrtg:hasServiceAccessPoint rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10554#lq" />
+	<mrtg:hasServiceAccessPoint rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10554#gq" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://bioimages.vanderbilt.edu/baskauf/10554#occ">
+	<rdf:type rdf:resource="http://rs.tdwg.org/dwc/terms/Occurrence" />
+	<dsw:occurrenceOf rdf:resource="http://bioimages.vanderbilt.edu/vanderbilt/12-126" />
+	<dwc:recordedBy>Steven J. Baskauf</dwc:recordedBy>
+	<dsw:recBy rdf:resource="http://bioimages.vanderbilt.edu/contact/baskauf" />
+	<dsw:atEvent>
+		<rdf:Description rdf:about="http://bioimages.vanderbilt.edu/baskauf/10554#eve">
+			<rdf:type rdf:resource="http://rs.tdwg.org/dwc/terms/Event" />
+
+			<dwc:eventDate>2002-04-15T08:54:22</dwc:eventDate>
+			<dsw:locatedAt>
+				<rdf:Description rdf:about="http://bioimages.vanderbilt.edu/baskauf/10554#loc">
+					<rdf:type rdf:resource="http://purl.org/dc/terms/Location" />
+					<geo:lat>36.143951</geo:lat>
+					<geo:long>-86.799121</geo:long>
+					<geo:alt>198</geo:alt>
+					<dwc:coordinateUncertaintyInMeters>10</dwc:coordinateUncertaintyInMeters>
+					<dwc:locality>Vanderbilt University, Nashville</dwc:locality>
+					<dwc:georeferenceRemarks>Location of individual determined from GIS database.</dwc:georeferenceRemarks>
+					<dwc:continent>NA</dwc:continent>
+					<dwc:countryCode>US</dwc:countryCode>
+					<dwc:stateProvince>Tennessee</dwc:stateProvince>
+					<dwc:county>Davidson</dwc:county>
+				</rdf:Description>
+			</dsw:locatedAt>
+		</rdf:Description>
+	</dsw:atEvent>
+</rdf:Description>
+
+<!--
+ServiceAccessPoints provide information about alternative versions of the image having different resolutions
+-->
+<rdf:Description rdf:about="http://bioimages.vanderbilt.edu/baskauf/10554#bq">
+	<rdf:type rdf:resource="http://xxx.org/XXX/ServiceAccessPoint" />
+	<mrtg:variant>Best Quality</mrtg:variant>
+	<mrtg:accessURL>http://www.cas.vanderbilt.edu/bioimages/biohires/g/hgibi2-comale10554.JPG</mrtg:accessURL>
+	<dcterms:format>image/jpeg</dcterms:format>
+	<mix:imageWidth>1440</mix:imageWidth>
+	<mix:imageHeight>2160</mix:imageHeight>
+</rdf:Description>
+<rdf:Description rdf:about="http://bioimages.vanderbilt.edu/baskauf/10554#tn">
+	<rdf:type rdf:resource="http://xxx.org/XXX/ServiceAccessPoint" />
+	<mrtg:variant>Thumbnail</mrtg:variant>
+	<mrtg:accessURL>http://bioimages.vanderbilt.edu/tn/baskauf/tgibi2-comale10554.jpg</mrtg:accessURL>
+	<dcterms:format>image/jpeg</dcterms:format>
+	<mix:imageWidth>67</mix:imageWidth>
+	<mix:imageHeight>100</mix:imageHeight>
+</rdf:Description>
+<rdf:Description rdf:about="http://bioimages.vanderbilt.edu/baskauf/10554#lq">
+	<rdf:type rdf:resource="http://xxx.org/XXX/ServiceAccessPoint" />
+	<mrtg:variant>Lower Quality</mrtg:variant>
+	<mrtg:accessURL>http://bioimages.vanderbilt.edu/lq/baskauf/wgibi2-comale10554.jpg</mrtg:accessURL>
+	<dcterms:format>image/jpeg</dcterms:format>
+	<mix:imageWidth>320</mix:imageWidth>
+	<mix:imageHeight>480</mix:imageHeight>
+</rdf:Description>
+<rdf:Description rdf:about="http://bioimages.vanderbilt.edu/baskauf/10554#gq">
+	<rdf:type rdf:resource="http://xxx.org/XXX/ServiceAccessPoint" />
+	<mrtg:variant>Good Quality</mrtg:variant>
+	<mrtg:accessURL>http://bioimages.vanderbilt.edu/gq/baskauf/ggibi2-comale10554.jpg</mrtg:accessURL>
+	<dcterms:format>image/jpeg</dcterms:format>
+	<mix:imageWidth>683</mix:imageWidth>
+	<mix:imageHeight>1024</mix:imageHeight>
+</rdf:Description>
+
+<!--
+Information about the metadata document itself
+-->
+<rdf:Description rdf:about="http://bioimages.vanderbilt.edu/baskauf/10554.rdf">
+	<dcterms:identifier>http://bioimages.vanderbilt.edu/baskauf/10554.rdf</dcterms:identifier>
+	<dcterms:description>RDF formatted description of the live organism image http://bioimages.vanderbilt.edu/baskauf/10554</dcterms:description>
+	<dcterms:creator>Bioimages http://bioimages.vanderbilt.edu/</dcterms:creator>
+	<foaf:maker rdf:resource="http://biocol.org/urn:lsid:biocol.org:col:35115" />
+	<dcterms:language>en</dcterms:language>
+	<dcterms:modified>2010-11-08T11:13:49</dcterms:modified>
+	<xmp:MetadataDate>2010-11-08T11:13:49</xmp:MetadataDate>
+	<dcterms:references rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10554"/>
+	<foaf:primaryTopic rdf:resource="http://bioimages.vanderbilt.edu/baskauf/10554"/>
+</rdf:Description>
+</rdf:RDF>
+```
+# A specimen #
+## URI: http://bioimages.vanderbilt.edu/specimen/ncu592808 ##
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="../guid-o-matic.xsl"?>
+<!-- 
+This RDF is structured as described at http://code.google.com/p/darwin-sw/ 
+It was generated by Guid-O-Matic 2.0 (http://bioimages.vanderbilt.edu/guid-o-matic/index.htm)
+-->
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+xmlns:dcterms="http://purl.org/dc/terms/"
+xmlns:dwc="http://rs.tdwg.org/dwc/terms/"
+xmlns:owl="http://www.w3.org/2002/07/owl#"
+xmlns:dsw="http://purl.org/dsw/"
+xmlns:mrtg="http://xxx.org/XXX/"
+xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/"
+xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/"
+xmlns:mbank="http://www.morphbank.net/schema/morphbank#"
+xmlns:mix="http://www.loc.gov/mix/v20"
+xmlns:foaf="http://xmlns.com/foaf/0.1/"
+xmlns:geo="http://www.w3.org/2003/01/geo/wgs84_pos#"
+>
+<rdf:Description rdf:about="http://www.vanderbilt.edu/specimen/ncu592808">
+     <mrtg:metadataLanguage>en</mrtg:metadataLanguage>
+     <!--Basic information about the specimen-->
+     <dcterms:description>Preserved specimen from the individual organism http://bioimages.vanderbilt.edu/ind-kirchoff/mason09
+</dcterms:description>
+     <rdf:type rdf:resource ="http://purl.org/dsw/PreservedSpecimen" />
+     <dcterms:type rdf:resource ="http://purl.org/dc/dcmitype/PhysicalObject" />
+     <dcterms:identifier>http://www.vanderbilt.edu/specimen/ncu592808</dcterms:identifier>
+     <dcterms:creator>University of North Carolina Herbarium</dcterms:creator>
+     <foaf:maker rdf:resource="http://biocol.org/urn:lsid:biocol.org:col:15495"/>
+     <dcterms:created>2010-10-18</dcterms:created>
+     <dsw:collectionURI rdf:resource ="http://biocol.org/urn:lsid:biocol.org:col:15495" />
+     <dwc:institutionCode>University of North Carolina Herbarium</dwc:institutionCode>
+     <dwc:catalogNumber>592808</dwc:catalogNumber>
+     <!-- Relationships of the specimen to other resources -->
+     <dsw:derivedFrom rdf:resource="http://bioimages.vanderbilt.edu/ind-kirchoff/mason09" />
+     <dcterms:isPartOf rdf:resource="http://bioimages.vanderbilt.edu/ind-kirchoff/mason09" />
+     <dsw:evidenceFor rdf:resource="http://www.vanderbilt.edu/specimen/ncu592808#occ" />
+     <foaf:isPrimaryTopicOf rdf:resource="http://www.vanderbilt.edu/specimen/ncu592808.rdf" />
+</rdf:Description>
+<rdf:Description rdf:about="http://www.vanderbilt.edu/specimen/ncu592808#occ">
+     <rdf:type rdf:resource ="http://rs.tdwg.org/dwc/terms/Occurrence" />
+     <dsw:occurrenceOf rdf:resource="http://bioimages.vanderbilt.edu/ind-kirchoff/mason09" />
+     <dwc:recordedBy>Emily C. Mason</dwc:recordedBy>
+     <dwc:recordNumber>9</dwc:recordNumber>
+     <dwc:occurrenceRemarks>Large tree, height  greater than 30 ft., DBH about 3 ft. In fruit.</dwc:occurrenceRemarks>
+     <dsw:atEvent>
+         <rdf:Description rdf:about="http://www.vanderbilt.edu/specimen/ncu592808#eve">
+             <dwc:eventDate>2010-10-18</dwc:eventDate>
+             <rdf:type rdf:resource ="http://rs.tdwg.org/dwc/terms/Event" />
+             <dsw:locatedAt>
+                 <rdf:Description rdf:about="http://www.vanderbilt.edu/specimen/ncu592808#loc">
+                     <rdf:type rdf:resource ="http://purl.org/dc/terms/Location" />
+                     <geo:lat>36.06672</geo:lat>
+                     <geo:long>-79.80719</geo:long>
+                     <geo:alt>252</geo:alt>
+                     <dwc:coordinateUncertaintyInMeters>5</dwc:coordinateUncertaintyInMeters>
+                     <dwc:georeferenceRemarks>Location determined by examination of Google Maps.</dwc:georeferenceRemarks>
+                     <dwc:continent>NA</dwc:continent>
+                     <dwc:countryCode>US</dwc:countryCode>
+                     <dwc:stateProvince>North Carolina</dwc:stateProvince>
+                     <dwc:county>Guilford</dwc:county>
+                     <dwc:locality>Greensboro, University of North Carolina at Greensboro campus, park in front of Foust building, east of sidewalk coming from Foust/McIver side. </dwc:locality>
+                 </rdf:Description>
+             </dsw:locatedAt>
+         </rdf:Description>
+     </dsw:atEvent>
+</rdf:Description>
+
+
+<!--
+Information about the metadata document itself
+-->
+<rdf:Description rdf:about="http://www.vanderbilt.edu/specimen/ncu592808.rdf">
+     <dcterms:description>RDF formatted description of the preserved specimen http://www.vanderbilt.edu/specimen/ncu592808</dcterms:description>
+     <rdf:type rdf:resource ="http://xmlns.com/foaf/0.1/Document" />
+     <dcterms:identifier>http://www.vanderbilt.edu/specimen/ncu592808.rdf</dcterms:identifier>
+     <dcterms:creator>Bioimages http://bioimages.vanderbilt.edu/</dcterms:creator>
+     <foaf:maker rdf:resource="http://biocol.org/urn:lsid:biocol.org:col:35115"/>
+     <dcterms:language>en</dcterms:language>
+     <dcterms:modified>2011-03-03T16:47:40</dcterms:modified>
+     <xmp:MetadataDate>2011-03-03T16:47:40</xmp:MetadataDate>
+     <dcterms:references rdf:resource="http://www.vanderbilt.edu/specimen/ncu592808"/>
+     <dcterms:references rdf:resource="http://www.vanderbilt.edu/specimen/ncu592808#occ"/>
+     <foaf:primaryTopic rdf:resource="http://www.vanderbilt.edu/specimen/ncu592808"/>
+</rdf:Description>
+</rdf:RDF>
+```
